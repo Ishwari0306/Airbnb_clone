@@ -30,8 +30,14 @@ async function main() {
 }
 
 main()
-  .then(() => {
+  .then(async () => {
     console.log("connected to DB");
+    // Clear and reseed database with sample listings every time server starts
+    const Listing = require("./models/listing.js");
+    const { data: sampleListings } = require("./init/data.js");
+    await Listing.deleteMany({});
+    await Listing.insertMany(sampleListings);
+    console.log("Database cleared and seeded with sample listings.");
   })
   .catch((err) => {
     console.log(err);
@@ -68,8 +74,6 @@ const sessionOptions={
   },
 };
 
-
-
 app.use(session(sessionOptions));
 app.use(flash());
 
@@ -81,9 +85,9 @@ passport.serializeUser(User.serializeUser());
 passport.deserializeUser(User.deserializeUser());
 
 app.use((req,res,next)=>{
-  app.locals.success=req.flash("success");
-  app.locals.error=req.flash("error");
-  res.locals.currUser=req.user;
+  res.locals.success = req.flash("success");
+  res.locals.error = req.flash("error");
+  res.locals.currUser = req.user;
   next();
 })
 

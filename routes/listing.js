@@ -10,7 +10,30 @@ const {storage}=require("../cloudConfig.js");
 const upload=multer({storage})
 
 router.route("/")
-.get(wrapAsync(listingController.index))
+.get(wrapAsync(async (req, res) => {
+  const Listing = require("../models/listing.js");
+  const { q, sort } = req.query;
+  let allListings;
+  let sortOption = {};
+  if (sort === "priceLowHigh") sortOption.price = 1;
+  else if (sort === "priceHighLow") sortOption.price = -1;
+  else if (sort === "ratingLowHigh") sortOption.avgRating = 1;
+  else if (sort === "ratingHighLow") sortOption.avgRating = -1;
+
+  let query = {};
+  if (q && q.trim() !== "") {
+    const regex = new RegExp(q, "i");
+    query = {
+      $or: [
+        { title: regex },
+        { location: regex },
+        { country: regex }
+      ]
+    };
+  }
+  allListings = await Listing.find(query).sort(sortOption);
+  res.render("listings/index.ejs", { allListings, q, sort });
+}))
 .post(isLoggedin, upload.single('listing[image]'), validateListing, wrapAsync(listingController.createListing));
 
 //New Route

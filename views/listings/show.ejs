@@ -1,76 +1,198 @@
 <% layout("/layouts/boilerplate")%>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap');
+.show-card, .show-title, .show-owner, .show-price, .show-location, .show-country, .show-description, .btns, .edit-btn, .btn-dark {
+  font-family: 'Montserrat', Arial, sans-serif;
+}
+.show-card {
+  box-shadow: 0 4px 24px rgba(0,0,0,0.12);
+  border-radius: 1.5rem;
+  margin-top: 2rem;
+  padding: 2rem;
+  background: #fff;
+}
+.show-img {
+  border-radius: 1rem;
+  height: 350px;
+  object-fit: cover;
+  width: 100%;
+  margin-bottom: 1.5rem;
+}
+.show-title {
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: #222;
+  margin-bottom: 0.5rem;
+}
+.show-owner {
+  font-size: 1rem;
+  color: #555;
+  margin-bottom: 1rem;
+}
+.show-price {
+  font-size: 1.3rem;
+  color: #333;
+  font-weight: 600;
+}
+.show-location {
+  font-size: 1.1rem;
+  color: #666;
+  margin-bottom: 0.5rem;
+}
+.show-country {
+  font-size: 1.1rem;
+  color: #666;
+  margin-bottom: 1rem;
+}
+.show-description {
+  font-size: 1.1rem;
+  color: #222;
+  margin-bottom: 1.5rem;
+}
+.btns {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+.edit-btn, .btn-dark {
+  border-radius: 25px;
+  background-color: #fe424d;
+  color: #fff;
+  border: none;
+  font-weight: 600;
+  transition: background 0.2s;
+}
+.edit-btn:hover, .btn-dark:hover {
+  background-color: #d63a3a;
+}
+.review-section {
+  background: #f8f9fa;
+  border-radius: 1rem;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+  padding: 2rem;
+  margin-top: 2rem;
+}
+.review-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 1rem;
+}
+.review-form label {
+  font-weight: 500;
+  color: #555;
+}
+.review-form .form-control, .review-form .form-select {
+  border-radius: 0.75rem;
+  margin-bottom: 1rem;
+}
+.review-form .btn {
+  border-radius: 25px;
+  background-color: #fe424d;
+  color: #fff;
+  font-weight: 600;
+  transition: background 0.2s;
+}
+.review-form .btn:hover {
+  background-color: #d63a3a;
+}
+.existing-reviews {
+  margin-top: 2rem;
+}
+.review-card {
+  background: #fff;
+  border-radius: 1rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  padding: 1rem 1.5rem;
+  margin-bottom: 1rem;
+}
+.review-author {
+  font-weight: 600;
+  color: #fe424d;
+}
+.review-rating {
+  font-size: 1.1rem;
+  color: #ffc107;
+  font-weight: 700;
+}
+.review-text {
+  color: #222;
+  margin-top: 0.5rem;
+}
+</style>
 <div class="row mt-3">
-    <div class="col-8 offset-3">
-        <h3><b><%= listing.title%></b></h3>
+  <div class="col-10 offset-1">
+    <div class="card show-card">
+      <img src="<%=listing.image.url%>" class="show-img" alt="listing-image">
+      <div class="card-body">
+        <div class="show-title"><%= listing.title%></div>
+        <div class="show-owner">Owned by: <i><%= listing.owner ? listing.owner.username : "Unknown" %></i></div>
+        <div class="show-description"><%= listing.description%></div>
+        <div class="show-price">&#8377; <%= listing.price.toLocaleString("en-IN")%> / night</div>
+        <div class="show-location"><i class="fa-solid fa-location-dot"></i> <%= listing.location%></div>
+        <div class="show-country"><i class="fa-solid fa-earth-asia"></i> <%= listing.country%></div>
+        <% if (listing.avgRating) { %>
+          <div class="mb-2"><span class="badge bg-warning text-dark">Rating: <%= listing.avgRating.toFixed(1) %> / 5</span></div>
+        <% } %>
+        <% if(currUser && listing.owner && listing.owner._id && listing.owner._id.equals(currUser._id)){ %>
+        <div class="btns">
+          <a href="/listings/<%= listing._id%>/edit" class="btn edit-btn">Edit</a>
+          <form method="post" action="/listings/<%= listing._id%>?_method=delete">
+            <button class="btn btn-dark">Delete</button>
+          </form>
+        </div>
+        <% } %>
+      </div>
     </div>
-        <div class="card col-6 offset-3 show-card listing-card">
-            <img src="<%=listing.image.url%>" class="card-img-top show-img" alt="listing-image">
-            <div class="card-body">
-                <p class="card-text">Owned by: 
-                    <i><%= listing.owner.username %></i></p>
-                <p class="card-text"><%= listing.description%></p>
-                <p class="card-text">&#8377; <%= listing.price.toLocaleString("en-IN")%></p>
-                <p class="card-text"><%= listing.location%> </p>    
-                <p class="card-text"><%= listing.country%> </p>
-            </div>
-        </div>       
+  </div>
 </div>
 
-<% if(currUser && listing.owner._id.equals(currUser._id)){ %>
-<div class="btns">
-    <a href="/listings/<%= listing._id%>/edit" class="btn btn-dark col-1 offset-3 edit-btn">Edit</a>
-    <form method="post" action="/listings/<%= listing._id%>?_method=delete">
-        <button class="btn btn-dark offset-5">Delete</button>
-    </form> 
-</div>
-<% } %>
-
-<div class="col-8 offset-3 mb-3" >
-    <hr>
-    <% if(currUser) {%>
-    <h4>Leave a Review.</h4>
-    <form action="/listings/<%=listing.id%>/reviews" method="post" novalidate class="needs-validation">
-        <div class="mb-3 mt-3">
-            <label for="rating" class="form-label">Rating</label>
-            <fieldset class="starability-slot">
-            <input type="radio" id="no-rate" class="input-no-rate" name="review[rating]" value="1" checked aria-label="No rating." />
-            <input type="radio" id="first-rate1" name="review[rating]" value="1" />
-            <label for="first-rate1" title="Terrible">1 star</label>
-            <input type="radio" id="first-rate2" name="review[rating]" value="2" />
-            <label for="first-rate2" title="Not good">2 stars</label>
-            <input type="radio" id="first-rate3" name="review[rating]" value="3" />
-            <label for="first-rate3" title="Average">3 stars</label>
-            <input type="radio" id="first-rate4" name="review[rating]" value="4" />
-            <label for="first-rate4" title="Very good">4 stars</label>
-            <input type="radio" id="first-rate5" name="review[rating]" value="5" />
-            <label for="first-rate5" title="Amazing">5 stars</label>
-            </fieldset>
-        </div>
-
-        <div class="mb-3 mt-3">
-            <label for="comment" class="form-label">Comments</label>
-            <textarea name="review[comment]" id="comment" cols="30" rows="5" class="form-control" required></textarea>
-            <div class="invalid-feedback">Please add some comments</div>
-            <br>
-        </div>
-        <button class="btn btn-outline-dark">Submit</button>
+<div class="col-10 offset-1 mb-3" >
+  <hr>
+  <div class="col-10 offset-1 review-section">
+  <% if(currUser) {%>
+    <div class="review-title">Leave a Review</div>
+    <form action="/listings/<%=listing.id%>/reviews" method="post" novalidate class="needs-validation review-form">
+      <div class="mb-3 mt-3">
+        <label for="rating" class="form-label">Rating</label>
+        <fieldset class="starability-slot">
+          <input type="radio" id="no-rate" class="input-no-rate" name="review[rating]" value="1" checked aria-label="No rating." />
+          <input type="radio" id="first-rate1" name="review[rating]" value="1" />
+          <label for="first-rate1" title="Terrible">1 star</label>
+          <input type="radio" id="first-rate2" name="review[rating]" value="2" />
+          <label for="first-rate2" title="Not good">2 stars</label>
+          <input type="radio" id="first-rate3" name="review[rating]" value="3" />
+          <label for="first-rate3" title="Average">3 stars</label>
+          <input type="radio" id="first-rate4" name="review[rating]" value="4" />
+          <label for="first-rate4" title="Good">4 stars</label>
+          <input type="radio" id="first-rate5" name="review[rating]" value="5" />
+          <label for="first-rate5" title="Amazing">5 stars</label>
+        </fieldset>
+      </div>
+      <div class="mb-3">
+        <label for="reviewText" class="form-label">Your Review</label>
+        <textarea class="form-control" id="reviewText" name="review[comment]" rows="3" placeholder="Share your experience..."></textarea>
+      </div>
+      <button type="submit" class="btn">Submit Review</button>
     </form>
-        <br><hr>
-    <% } %>
-
-    <p><b>All Reviews</b></p>
-    <div class="row">
-    <% for(review of listing.reviews){%>
-        <div class="card col-5 ms-3 mb-3">
-            <div class="card-body">
-                <h5 class="card-title">@<%= review.author.username %></h5>
-                <p class="starability-result card-text" data-rating="<%=review.rating%>"></p>
-                <p class="card-text"><%=review.comment%></p>
-            </div>
-            <form class="mb-3" method="post" action="/listings/<%=listing._id%>/reviews/<%=review._id%>?_method=DELETE">
-                <button class="btn btn-sm btn-dark">Delete Review</button>
-            </form>
+  <% } %>
+  <div class="existing-reviews">
+    <% if (listing.reviews && listing.reviews.length > 0) { %>
+      <% for (let review of listing.reviews) { %>
+        <div class="review-card">
+          <div class="review-author">
+            <i class="fa-solid fa-user"></i> <%= review.author ? review.author.username : "Anonymous" %>
+          </div>
+          <div class="review-rating">
+            <i class="fa-solid fa-star"></i> <%= review.rating %> / 5
+          </div>
+          <div class="review-text">
+            <%= review.body %>
+          </div>
         </div>
-    <%}%>
-    </div>
+      <% } %>
+    <% } else { %>
+      <div class="text-muted">No reviews yet. Be the first to review!</div>
+    <% } %>
+  </div>
 </div>

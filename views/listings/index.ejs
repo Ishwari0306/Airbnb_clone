@@ -1,112 +1,93 @@
 <% layout("/layouts/boilerplate")%>
 <style>
-    #filters{
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-    }
+    .filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  flex-wrap: wrap;
+  margin-top: 2rem;
+  margin-bottom: 2rem;
+}
 
-    .filter{
-        text-align: center;
-        margin-right: 2rem;
-        margin-top: 2rem;
-        opacity: 0.7;
-    }
+#filters {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 1.5rem;
+  margin: 0;
+}
 
-    .filter:hover{
-        opacity: 1;
-        cursor: pointer;
-    }
+.filter {
+  text-align: center;
+  margin: 0;
+  opacity: 0.7;
+  min-width: 70px;
+}
 
-    .filter p{
-        font-size: 0.8rem;
-    }
+.filter:hover {
+  opacity: 1;
+  cursor: pointer;
+}
 
-    .tax-info{
-        display: none;
-    }
+.filter p {
+  font-size: 0.8rem;
+}
 
-    .tax-toggle{
-        border: 1px solid black;
-        border-radius: 1rem;
-        height: 3.25rem;
-        padding: 1rem;
-        margin-left: 4rem;
-        display: flex;
-        align-items: center;
-    }
+.tax-toggle {
+  border: 1px solid #ddd;
+  border-radius: 1rem;
+  height: 3.25rem;
+  padding: 1rem;
+  display: flex;
+  align-items: center;
+  margin: 0;
+}
 
-    .listing-image {
+.filter-select {
+  min-width: 180px;
+  margin: 0;
+}
+
+.listing-image {
     height: 14rem;
     object-fit: cover;
   }
 </style>
 
-<div id="filters">
-
-        <div class="filter">
-            <div><i class="fa-solid fa-fire"></i></div>
-            <p>Trending</p>
-        </div>
-
-        <div class="filter">
-            <div><i class="fa-solid fa-bed"></i></div>
-            <p>Rooms</p>
-        </div>
-
-        <div class="filter">
-            <div><i class="fa-solid fa-mountain-city"></i></div>
-            <p>Iconic cities</p>
-        </div>
-
-        <div class="filter">
-            <div><i class="fa-solid fa-mountain"></i></div>
-            <p>Mountains</p>
-        </div>
-
-        <div class="filter">
-            <div><i class="fa-solid fa-person-swimming"></i></div>
-            <p>Pool</p>
-        </div>
-
-        <div class="filter">
-            <div><i class="fa-solid fa-snowflake"></i></div>
-            <p>Arctic</p>
-        </div>
-
-        <div class="filter">
-            <div><i class="fa-solid fa-campground"></i></div>
-            <p>Camping</p>
-        </div>
-
-        <div class="filter">
-            <div><i class="fa-solid fa-cow"></i></div>
-            <p>Farms</p>
-        </div>
-
-        <div class="filter">
-            <div><i class="fa-brands fa-fort-awesome"></i></div>
-            <p>Castles</p>
-        </div>
-
-        <div class="filter">
-            <div><i class="fa-solid fa-sailboat"></i></div>
-            <p>Boats</p>
-        </div>
-
-        <div class="filter">
-            <div><i class="fa-solid fa-igloo"></i></div>
-            <p>Domes</p>
-        </div>
-
-        <div class="tax-toggle">
-            <div class="form-check-reverse">
-            <input class="form-check-input" type="checkbox" value="" id="flexCheckDefault">
-            <label class="form-check-label" for="flexCheckDefault">
-                Display total after Taxes
-            </label>
-            </div>
-        </div>
+<div class="filter-bar">
+  <div class="tax-toggle">
+    <div class="form-check-reverse">
+      <input class="form-check-input" type="checkbox" value="" id="flexCheckDefault">
+      <label class="form-check-label" for="flexCheckDefault">
+        Display total after Taxes
+      </label>
+    </div>
+  </div>
+  <form action="/listings" method="GET" class="filter-select">
+    <% if (q) { %>
+      <input type="hidden" name="q" value="<%= q %>" />
+    <% } %>
+    <select class="form-select" name="sort" onchange="this.form.submit()">
+      <option value="">Sort By</option>
+      <option value="priceLowHigh" <%= sort === 'priceLowHigh' ? 'selected' : '' %>>Price: Low to High</option>
+      <option value="priceHighLow" <%= sort === 'priceHighLow' ? 'selected' : '' %>>Price: High to Low</option>
+      <option value="ratingLowHigh" <%= sort === 'ratingLowHigh' ? 'selected' : '' %>>Rating: Low to High</option>
+      <option value="ratingHighLow" <%= sort === 'ratingHighLow' ? 'selected' : '' %>>Rating: High to Low</option>
+    </select>
+  </form>
+  <div id="filters">
+    <div class="filter"><div><i class="fa-solid fa-fire"></i></div><p>Trending</p></div>
+    <div class="filter"><div><i class="fa-solid fa-bed"></i></div><p>Rooms</p></div>
+    <div class="filter"><div><i class="fa-solid fa-mountain-city"></i></div><p>Iconic cities</p></div>
+    <div class="filter"><div><i class="fa-solid fa-mountain"></i></div><p>Mountains</p></div>
+    <div class="filter"><div><i class="fa-solid fa-person-swimming"></i></div><p>Pool</p></div>
+    <div class="filter"><div><i class="fa-solid fa-snowflake"></i></div><p>Arctic</p></div>
+    <div class="filter"><div><i class="fa-solid fa-campground"></i></div><p>Camping</p></div>
+    <div class="filter"><div><i class="fa-solid fa-cow"></i></div><p>Farms</p></div>
+    <div class="filter"><div><i class="fa-brands fa-fort-awesome"></i></div><p>Castles</p></div>
+    <div class="filter"><div><i class="fa-solid fa-sailboat"></i></div><p>Boats</p></div>
+    <div class="filter"><div><i class="fa-solid fa-igloo"></i></div><p>Domes</p></div>
+  </div>
 </div>
 
 <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 mt-3">
@@ -120,6 +101,9 @@
                         &#8377;<%= listing.price.toLocaleString("en-IN")%> /night
                         <i class="tax-info">&nbsp; &nbsp;+18% GST</i>
                         </p>
+                        <% if (listing.avgRating) { %>
+                          <p>Rating: <%= listing.avgRating.toFixed(1) %> / 5</p>
+                        <% } %>
                     </div>
                 </div>
             </a>
